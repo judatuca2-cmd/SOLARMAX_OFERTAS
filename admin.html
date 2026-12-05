@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>SolarMax · Administrar códigos</title>
+<style>body{margin:0;background:#070d1c;color:#e8edf5;font:15px/1.5 system-ui,Arial,sans-serif;padding:24px 16px}.w{max-width:520px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}p,li{color:#8fa1ba;font-size:13.5px}input{width:100%;box-sizing:border-box;margin:5px 0;padding:12px;background:#0d1830;border:1px solid #1e3460;color:#fff;border-radius:10px;font-size:20px;letter-spacing:.4em;text-align:center}
+button{width:100%;margin-top:12px;border:0;border-radius:10px;padding:14px;font:700 15px system-ui;color:#fff;background:linear-gradient(90deg,#1f6bff,#6fb51f);cursor:pointer}#m{color:#f08a8a;min-height:20px}</style></head><body><div class="w">
+<h1>Administrar códigos de acceso</h1><p>Escribe hasta 5 códigos de 6 números (uno por persona o equipo). Deja vacíos los que no uses.</p>
+<input class="p" inputmode="numeric" maxlength="6" placeholder="Código 1"><input class="p" inputmode="numeric" maxlength="6" placeholder="Código 2"><input class="p" inputmode="numeric" maxlength="6" placeholder="Código 3"><input class="p" inputmode="numeric" maxlength="6" placeholder="Código 4"><input class="p" inputmode="numeric" maxlength="6" placeholder="Código 5">
+<div id="m"></div><button id="b">Generar archivo acceso.js</button>
+<ol><li>Se descarga un archivo <b>acceso.js</b>.</li><li>En tu repositorio de GitHub: Add file → Upload files → sube ese archivo (reemplaza el anterior) → Commit changes.</li><li>En 1–2 minutos los códigos nuevos quedan activos. Los códigos antiguos dejan de funcionar y los equipos ya desbloqueados vuelven a pedir código.</li></ol></div>
+<script>
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function h(p,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:it,hash:'SHA-256'},k,256))}
+document.querySelectorAll('.p').forEach(i=>i.addEventListener('input',()=>i.value=i.value.replace(/\D/g,'').slice(0,6)));
+document.getElementById('b').onclick=async()=>{const m=document.getElementById('m');m.textContent='';
+ const ps=[...document.querySelectorAll('.p')].map(i=>i.value).filter(Boolean);
+ if(!ps.length){m.textContent='Escribe al menos un código.';return}if(ps.some(p=>p.length!==6)){m.textContent='Cada código debe tener exactamente 6 números.';return}
+ const salt=hex(crypto.getRandomValues(new Uint8Array(8))),it=150000,hs=[];for(const p of [...new Set(ps)])hs.push(await h(p,salt,it));
+ const blob=new Blob(['window.ACCESO='+JSON.stringify({salt,iter:it,hashes:hs})+';\n'],{type:'text/javascript'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='acceso.js';a.click();m.style.color='#6fb51f';m.textContent='Listo: se descargó acceso.js';};
+</script></body></html>
