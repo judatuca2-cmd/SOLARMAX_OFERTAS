@@ -33,14 +33,31 @@ input:focus,select:focus{outline:none;border-color:var(--bl)}
 .io small{display:block;color:var(--mid);font-size:11px;font-weight:400}.io.on{border-color:var(--gr);background:#0f2216;box-shadow:0 0 0 1px var(--gr) inset}.io.on b{color:var(--gr)}
 #pdf{width:100%;border:0;border-radius:10px;padding:14px;font:700 15px inherit;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--bl),var(--gr))}
 button:hover{filter:brightness(1.1)}
-body.locked .wrap{display:none}
+body.locked .wrap,body.locked .view{display:none!important}
+.view{display:none}.view.act{display:block}
+.hbtns{display:grid;gap:12px;max-width:520px;margin:0 auto}.hb{width:100%;text-align:left;cursor:pointer;border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:14px;padding:18px;font:inherit}
+.hb b{display:block;font-size:17px;margin-bottom:3px}.hb small{color:var(--mid);font-size:12.5px}.hb:first-child{border-color:var(--gr);background:linear-gradient(135deg,#0f2a14,#0d1830)}.hb:hover{border-color:var(--bl)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}#stat{color:var(--gr);font-size:12.5px;flex:1;text-align:center}
+.pb{background:#2a2410;border:1px solid #a88a1a;color:#f2d36b;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+.oc{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:10px}.oc b{font-size:16px}.oc .m{color:var(--mid);font-size:12.5px;margin:2px 0 8px}.oc .v{font-size:14px;margin-bottom:10px}.oc .v span{color:var(--gr);font-weight:700}
+.oa{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;color:var(--mid);padding:30px 0}
+</style>
 #gate{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #gate img{width:96px;height:96px;border-radius:22px;margin-bottom:14px}#gate h1{margin:0 0 4px}#gate p{color:var(--mid);margin:0 0 18px}
 #pin{width:230px;text-align:center;font-size:30px;letter-spacing:.45em;padding:12px 8px 12px 18px;border-radius:12px}
 #gerr{color:#f08a8a;min-height:20px;margin:10px 0}#gbtn{width:230px}
 </style></head><body class="locked"><div id="gate"><img src="icon-192.png" alt="SolarMax"><h1>SOLAR<span style="color:var(--gr)">MAX</span></h1><p>Ingresa tu código de acceso de 6 dígitos</p>
 <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••••"><div id="gerr"></div><button id="gbtn" type="button">Entrar</button></div>
-<div class="wrap">
+<div class="wrap view act" id="home"><div style="text-align:center;padding:26px 0 20px"><img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px"><h1 style="margin-top:8px">SOLAR<span>MAX</span></h1><p class="hint" style="font-size:13px">Generador de ofertas fotovoltaicas</p></div>
+<div class="hbtns"><button type="button" class="hb" id="hNew"><b>＋ Nueva oferta</b><small>Crea una oferta real para un cliente (se guarda en este dispositivo)</small></button>
+<button type="button" class="hb" id="hTest"><b>🧪 Oferta de prueba</b><small>Practica o muestra la app. No se guarda en la lista</small></button>
+<button type="button" class="hb" id="hList"><b>📂 Ofertas guardadas <span id="hCnt" style="color:var(--gr)"></span></b><small>Revisa, edita, duplica o descarga de nuevo el PDF</small></button></div>
+<p style="text-align:center;margin-top:20px"><button type="button" class="io" id="lock2">🔒 Bloquear</button></p></div>
+<div class="wrap view" id="list"><header><div><h1>Ofertas <span>guardadas</span></h1><p id="lsub"></p></div><button type="button" class="io" id="lHome">← Inicio</button></header>
+<div class="f"><input id="q" placeholder="Buscar por cliente o N.º de propuesta…" autocomplete="off"></div><div id="olist"></div>
+<div class="oa" style="margin-top:14px"><button type="button" class="io" id="bExp">⬇ Exportar copia de seguridad</button><button type="button" class="io" id="bImp">⬆ Importar copia</button></div>
+<p class="hint" style="margin-top:8px">Las ofertas se guardan solo en este dispositivo. Exporta una copia de vez en cuando para no perderlas si borras los datos del navegador.</p><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+<div class="wrap view" id="editor"><div class="bar"><button type="button" class="io" id="bHome">← Inicio</button><span id="stat"></span><button type="button" class="io" id="bSave">💾 Guardar</button></div><div class="pb" id="pbanner" style="display:none">🧪 Modo prueba: esta oferta no se guarda en la lista. Puedes descargar el PDF para practicar.</div>
 <header><div><h1>SOLAR<span>MAX</span> · Generador de ofertas</h1><p>Dimensiona, cotiza y descarga la propuesta de 2 hojas para tu cliente.</p></div><button type="button" class="io" id="lock">🔒 Bloquear</button></header>
 <div class="grid"><div>
 
@@ -259,7 +276,7 @@ function saveFile(d,fn){
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:fn}).catch(e=>{if(e&&e.name!=='AbortError')d.save(fn)});return}}catch(e){}
  d.save(fn);
 }
-$('pdf').addEventListener('click',()=>{calc();gen()});
+$('pdf').addEventListener('click',()=>{calc();gen();if(!cur.prueba)persist()});
 (function(){
  const A=window.ACCESO||{hashes:[]},K='sm_tok',g=document.getElementById('gate'),inp=document.getElementById('pin'),err=document.getElementById('gerr');
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -279,5 +296,54 @@ $('pdf').addEventListener('click',()=>{calc();gen()});
  document.getElementById('gbtn').addEventListener('click',go);
  document.getElementById('lock').addEventListener('click',()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()});
 })();
+
+/* ===== Ofertas guardadas (en este dispositivo) ===== */
+const LS='sm_ofertas',SQ='sm_seq',TL={hyb:'Híbrido',on:'On-Grid',off:'Off-Grid'};
+const ld=()=>{try{const a=JSON.parse(localStorage.getItem(LS));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const sv=a=>{try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){alert('No se pudo guardar: el almacenamiento está lleno o bloqueado en este navegador.');return false}};
+const seq=()=>{try{return +localStorage.getItem(SQ)||0}catch(e){return 0}};
+const bumpSeq=nro=>{const m=String(nro||'').match(/(\d+)\s*$/);if(m)try{localStorage.setItem(SQ,String(Math.max(seq(),+m[1])))}catch(e){}};
+const nextNro=()=>'SM-'+String(seq()+1).padStart(3,'0');
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const flds=()=>[...document.querySelectorAll('#editor input[id],#editor select[id]')];
+const DEF={};flds().forEach(e=>DEF[e.id]=e.value);
+let cur={id:null,prueba:false},tm=0;
+function snap(){const d={};flds().forEach(e=>d[e.id]=e.value);d.tipo=document.querySelector('input[name=tipo]:checked').value;d.selInv=selInv;return d}
+function fill(d){flds().forEach(e=>{if(d[e.id]!=null)e.value=d[e.id]});const r=document.querySelector('input[name=tipo][value="'+(d.tipo||'hyb')+'"]');if(r)r.checked=true;selInv=d.selInv||'';calc()}
+function stat(t){$('stat').textContent=t||''}
+function banner(){$('pbanner').style.display=cur.prueba?'block':'none';$('bSave').style.display=cur.prueba?'none':'';stat('')}
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('act',e.id===v));scrollTo(0,0);if(v=='list')renderList();if(v=='home')$('hCnt').textContent=ld().length?'('+ld().length+')':''}
+function persist(){calc();if(cur.prueba)return false;const a=ld(),now=new Date().toISOString();let o=a.find(x=>x.id==cur.id);
+ if(!o){o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),creada:now};a.unshift(o);cur.id=o.id}
+ o.actualizada=now;o.datos=snap();o.res={cli:S.cli,nro:S.nro,kwp:S.kwp,tot:S.tot,tipo:S.tipo};
+ if(!sv(a))return false;bumpSeq(S.nro);stat('Guardado ✓ '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));return true}
+function openNew(){cur={id:null,prueba:false};fill(Object.assign({},DEF,{cli:'',ubi:'',con:'',nro:nextNro(),tipo:'hyb',selInv:''}));banner();show('editor')}
+function openTest(){cur={id:null,prueba:true};fill(Object.assign({},DEF,{cli:'Cliente de Prueba',ubi:'Barranquilla, Atlántico',con:'',nro:'PRUEBA',tipo:'hyb',selInv:''}));banner();show('editor')}
+function openSaved(id){const o=ld().find(x=>x.id==id);if(!o)return;cur={id:o.id,prueba:false};fill(o.datos);banner();stat('');show('editor')}
+function renderList(){const q=($('q').value||'').toLowerCase(),all=ld(),a=all.filter(o=>((o.res.cli||'')+' '+(o.res.nro||'')).toLowerCase().includes(q)).sort((x,y)=>y.actualizada.localeCompare(x.actualizada));
+ $('lsub').textContent=all.length+(all.length==1?' oferta':' ofertas');
+ $('olist').innerHTML=a.length?a.map(o=>'<div class="oc"><b>'+esc(o.res.cli||'(sin nombre)')+'</b><div class="m">'+esc(o.res.nro)+' · '+(TL[o.res.tipo]||'')+' · '+new Date(o.actualizada).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'})+'</div><div class="v">'+fmt(o.res.kwp,2)+' kWp · <span>'+cop(o.res.tot)+'</span></div><div class="oa"><button type="button" class="io" data-a="open" data-id="'+o.id+'">Abrir / editar</button><button type="button" class="io" data-a="dup" data-id="'+o.id+'">Duplicar</button><button type="button" class="io" data-a="del" data-id="'+o.id+'">Eliminar</button></div></div>').join(''):'<div class="empty">'+(all.length?'Sin resultados.':'Aún no hay ofertas guardadas.')+'</div>'}
+$('olist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=ld(),o=a.find(x=>x.id==id);if(!o)return;
+ if(b.dataset.a=='open')openSaved(id);
+ else if(b.dataset.a=='del'){if(confirm('¿Eliminar la oferta de '+(o.res.cli||'(sin nombre)')+' ('+o.res.nro+')? No se puede deshacer.')){sv(a.filter(x=>x.id!=id));renderList()}}
+ else if(b.dataset.a=='dup'){const n=nextNro(),c=JSON.parse(JSON.stringify(o)),now=new Date().toISOString();c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.creada=c.actualizada=now;c.datos.nro=n;c.res.nro=n;a.unshift(c);if(sv(a)){bumpSeq(n);renderList()}}});
+$('q').addEventListener('input',renderList);
+$('hNew').onclick=openNew;$('hTest').onclick=openTest;$('hList').onclick=()=>show('list');$('lHome').onclick=()=>show('home');
+$('bHome').onclick=()=>{if(!cur.prueba&&!cur.id&&!confirm('Esta oferta aún no se ha guardado. ¿Salir sin guardar?'))return;show('home')};
+$('bSave').onclick=()=>{persist()};
+$('lock2').addEventListener('click',()=>{try{localStorage.removeItem('sm_tok')}catch(e){}location.reload()});
+$('editor').addEventListener('input',()=>{clearTimeout(tm);if(cur.id&&!cur.prueba)tm=setTimeout(persist,800)});
+$('invOpts').addEventListener('click',()=>{clearTimeout(tm);if(cur.id&&!cur.prueba)tm=setTimeout(persist,800)});
+$('bExp').onclick=()=>{const a=ld();if(!a.length){alert('No hay ofertas para exportar.');return}
+ const fn='SolarMax_copia_'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'solarmax',v:1,seq:seq(),ofertas:a})],{type:'application/json'});
+ try{const f=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:fn}).catch(()=>{});return}}catch(e){}
+ const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=fn;l.click()};
+$('bImp').onclick=()=>$('fImp').click();
+$('fImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='solarmax'||!Array.isArray(j.ofertas))throw 0;
+ const a=ld();let n=0;j.ofertas.forEach(o=>{if(!o||!o.id||!o.datos||!o.res)return;const x=a.find(y=>y.id==o.id);if(!x){a.push(o);n++}else if((o.actualizada||'')>(x.actualizada||'')){Object.assign(x,o);n++}});
+ if(sv(a)){try{localStorage.setItem(SQ,String(Math.max(seq(),+j.seq||0)))}catch(e){}a.forEach(o=>bumpSeq(o.res.nro));alert('Copia importada: '+n+' oferta(s) agregada(s) o actualizada(s).');renderList()}}
+ catch(err){alert('El archivo no es una copia de seguridad válida de SolarMax.')}e.target.value=''};r.readAsText(f)});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+show('home');
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
